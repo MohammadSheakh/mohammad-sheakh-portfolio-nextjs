@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useState } from "react";
+import { resolveClientApiUrl } from "@/lib/client-api";
 
 const FEEDBACK_STATUSES = ["General", "Wish", "Important", "Suggestion"] as const;
 
@@ -128,7 +129,9 @@ export default function Feedback() {
       reference: anonymous ? null : formData.reference.trim() || null,
     };
 
-    const feedbackApiUrl = process.env.NEXT_PUBLIC_FEEDBACK_API_URL;
+    const feedbackApiUrl = resolveClientApiUrl(
+      process.env.NEXT_PUBLIC_FEEDBACK_API_URL,
+    );
 
     if (!feedbackApiUrl) {
       setSubmitState("preview");

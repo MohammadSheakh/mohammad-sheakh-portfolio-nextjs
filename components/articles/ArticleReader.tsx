@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
+import { resolveClientApiUrl } from "@/lib/client-api";
 import RichTextEditor from "../timeline/RichTextEditor";
 import { sanitizeRichText } from "../timeline/rich-text";
 import {
@@ -65,7 +66,9 @@ export default function ArticleReader({
     applyArticle(localArticle);
 
     const loadRemoteArticle = async () => {
-      const articlesApiUrl = process.env.NEXT_PUBLIC_ARTICLES_API_URL;
+      const articlesApiUrl = resolveClientApiUrl(
+        process.env.NEXT_PUBLIC_ARTICLES_API_URL,
+      );
       if (!articlesApiUrl) return;
 
       try {
@@ -309,7 +312,9 @@ export default function ArticleReader({
             item.id === sanitizedArticle.id ? sanitizedArticle : item,
           )
         : [sanitizedArticle, ...storedArticles];
-      const articlesApiUrl = process.env.NEXT_PUBLIC_ARTICLES_API_URL;
+      const articlesApiUrl = resolveClientApiUrl(
+        process.env.NEXT_PUBLIC_ARTICLES_API_URL,
+      );
       if (articlesApiUrl) {
         const response = await fetch(`${articlesApiUrl}/${slug}`, {
           method: "PUT",

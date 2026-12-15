@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useEffect, useState } from "react";
+import { resolveClientApiUrl } from "@/lib/client-api";
 import RichTextEditor from "./RichTextEditor";
 import { sanitizeRichText } from "./rich-text";
 import type { TimelineEntry } from "./timeline-data";
@@ -98,7 +99,9 @@ export default function AddTimelineModal({
     };
 
     try {
-      const timelineApiUrl = process.env.NEXT_PUBLIC_TIMELINE_API_URL;
+      const timelineApiUrl = resolveClientApiUrl(
+        process.env.NEXT_PUBLIC_TIMELINE_API_URL,
+      );
       if (timelineApiUrl) {
         const response = await fetch(timelineApiUrl, {
           method: "POST",

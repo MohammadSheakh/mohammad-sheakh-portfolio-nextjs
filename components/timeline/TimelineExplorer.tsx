@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { resolveClientApiUrl } from "@/lib/client-api";
 import AddTimelineModal from "./AddTimelineModal";
 import { richTextToPlainText, sanitizeRichText } from "./rich-text";
 import { INITIAL_TIMELINE, type TimelineEntry } from "./timeline-data";
@@ -21,7 +22,9 @@ export default function TimelineExplorer() {
     let active = true;
 
     const loadTimeline = async () => {
-      const timelineApiUrl = process.env.NEXT_PUBLIC_TIMELINE_API_URL;
+      const timelineApiUrl = resolveClientApiUrl(
+        process.env.NEXT_PUBLIC_TIMELINE_API_URL,
+      );
       if (!timelineApiUrl) return;
 
       try {
@@ -58,7 +61,7 @@ export default function TimelineExplorer() {
         return;
       }
 
-      const authMeUrl = process.env.NEXT_PUBLIC_AUTH_ME_URL;
+      const authMeUrl = resolveClientApiUrl(process.env.NEXT_PUBLIC_AUTH_ME_URL);
       if (!authMeUrl) {
         if (active) setAdminState("guest");
         return;

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { resolveClientApiUrl } from "@/lib/client-api";
 import {
   INITIAL_ARTICLES,
   loadStoredArticles,
@@ -29,7 +30,9 @@ export default function ArticleArchive() {
 
     let active = true;
     const loadRemoteArticles = async () => {
-      const articlesApiUrl = process.env.NEXT_PUBLIC_ARTICLES_API_URL;
+      const articlesApiUrl = resolveClientApiUrl(
+        process.env.NEXT_PUBLIC_ARTICLES_API_URL,
+      );
       if (!articlesApiUrl) return;
 
       try {

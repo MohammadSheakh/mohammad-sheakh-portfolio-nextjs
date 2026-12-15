@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { FormEvent, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { resolveClientApiUrl } from "@/lib/client-api";
 import RichTextEditor from "../timeline/RichTextEditor";
 import { sanitizeRichText } from "../timeline/rich-text";
 import {
@@ -46,7 +47,9 @@ export default function ArticleEditor({ articleSlug }: ArticleEditorProps) {
 
       let nextArticle =
         loadStoredArticles().find((item) => item.slug === articleSlug) ?? null;
-      const articlesApiUrl = process.env.NEXT_PUBLIC_ARTICLES_API_URL;
+      const articlesApiUrl = resolveClientApiUrl(
+        process.env.NEXT_PUBLIC_ARTICLES_API_URL,
+      );
 
       if (articlesApiUrl) {
         try {
@@ -262,7 +265,9 @@ export default function ArticleEditor({ articleSlug }: ArticleEditorProps) {
             )
           : [sanitizedArticle, ...currentArticles];
 
-      const articlesApiUrl = process.env.NEXT_PUBLIC_ARTICLES_API_URL;
+      const articlesApiUrl = resolveClientApiUrl(
+        process.env.NEXT_PUBLIC_ARTICLES_API_URL,
+      );
       if (articlesApiUrl) {
         const endpoint = articleSlug
           ? `${articlesApiUrl}/${articleSlug}`

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { resolveClientApiUrl } from "@/lib/client-api";
 
 export type AdminState = "checking" | "admin" | "guest";
 
@@ -17,7 +18,7 @@ export default function useAdminState() {
         return;
       }
 
-      const authMeUrl = process.env.NEXT_PUBLIC_AUTH_ME_URL;
+      const authMeUrl = resolveClientApiUrl(process.env.NEXT_PUBLIC_AUTH_ME_URL);
       if (!authMeUrl) {
         if (active) setAdminState("guest");
         return;

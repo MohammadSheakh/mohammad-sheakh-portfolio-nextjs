@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { Syne, Space_Grotesk, Archivo, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
-import Cursor from "@/components/Cursor";
+// import Cursor from "@/components/Cursor";
+import Footer from "@/components/Footer";
 
 const syne = Syne({
   subsets: ["latin"],
@@ -72,8 +73,9 @@ export default function RootLayout({
         className={`${syne.variable} ${spaceGrotesk.variable} ${archivo.variable} ${jetbrainsMono.variable}`}
         suppressHydrationWarning
       >
-        <Cursor />
+        {/* <Cursor /> */}
         {children}
+        <Footer />
       </body>
     </html>
   );

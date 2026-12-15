@@ -1,12 +1,14 @@
 "use client";
 
 import { useLayoutEffect, useRef } from "react";
+import Link from "next/link";
 import gsap from "gsap";
 import ScrollTrigger from "gsap/ScrollTrigger";
 import WaveCanvas from "./WaveCanvas";
 
 const PROJECTS = [
   {
+    id: "alora-rental",
     num: "01 / 04",
     tag: "2026 · Active",
     title: "Alora Rental",
@@ -14,26 +16,32 @@ const PROJECTS = [
     pills: ["NestJS", "Prisma", "PostgreSQL", "TypeScript"],
     color: "#7B6FDD",
     color2: "#5B4FCF",
+    hasCaseStudy: false,
   },
   {
+    id: "task-management-system",
     num: "02 / 04",
     tag: "2025–2026",
     title: "Task Management System",
-    desc: "Production-grade backend for individual, family and team workflows. Socket.IO real-time sync, Stripe subscriptions, BullMQ for automated emails and push notifications.",
+    desc: "Collaborative task backend (Suplify) for individuals, families, and educational teams. Independent participant progress via TaskProgress collections, Stripe & RevenueCat webhooks, BullMQ workers, and Socket.IO across cluster workers.",
     pills: ["Express.js", "MongoDB", "BullMQ", "Socket.IO"],
     color: "#22cc88",
     color2: "#0F766E",
+    hasCaseStudy: true,
   },
   {
+    id: "suplify-health-platform",
     num: "03 / 04",
     tag: "2025",
     title: "Suplify — Health Platform",
-    desc: "Full backend for a health & wellness platform. Real-time messaging, appointment scheduling, Kafka event streams, Stripe payments, Firebase push, and horizontal clustering.",
-    pills: ["Node.js", "Kafka", "Firebase", "AWS S3"],
+    desc: "Healthcare, fitness, and wellness backend across 23 modules and 46 route prefixes. Appointment reservations with BullMQ expiry jobs, Stripe billing across five purchase flows, practitioner wallets, and Socket.IO + Redis Pub/Sub across cluster workers.",
+    pills: ["Express.js", "MongoDB", "BullMQ", "Stripe"],
     color: "#F97316",
     color2: "#ea580c",
+    hasCaseStudy: true,
   },
   {
+    id: "kaaj-bd",
     num: "04 / 04",
     tag: "2025",
     title: "Kaaj BD — Service Marketplace",
@@ -41,6 +49,7 @@ const PROJECTS = [
     pills: ["Express.js", "MongoDB", "Agora", "Socket.io"],
     color: "#3B82F6",
     color2: "#2563EB",
+    hasCaseStudy: false,
   },
 ];
 
@@ -143,6 +152,15 @@ export default function StackCards() {
                       {pill}
                     </span>
                   ))}
+                </div>
+                <div className="mt-6">
+                  <Link
+                    href={`/projects/${p.id}`}
+                    className="inline-flex items-center gap-2 rounded-full border border-[#2a2a2a] bg-[#171717] px-4 py-2 text-xs font-semibold text-white transition-colors hover:border-white/40 hover:bg-[#222]"
+                  >
+                    {p.hasCaseStudy ? "Read case study" : "View details"}
+                    <span aria-hidden="true">→</span>
+                  </Link>
                 </div>
               </div>
               <div className="relative h-60 overflow-hidden rounded-2xl border border-[#1a1a1a] bg-[#0a0a0a] p-6">

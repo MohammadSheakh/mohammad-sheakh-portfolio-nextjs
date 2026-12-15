@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import type { Project } from "./project-data";
 
@@ -8,133 +9,176 @@ function ExternalLink({ href, label }: { href?: string; label: string }) {
 
   return (
     <a
-      className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-2 text-xs font-semibold text-slate-200 transition-colors hover:border-cyan-300/60 hover:bg-cyan-300/10 hover:text-white"
+      className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--muted)] transition-colors hover:text-[var(--text)]"
       href={href}
       target="_blank"
       rel="noreferrer"
     >
-      <svg
-        width="14"
-        height="14"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        aria-hidden="true"
-      >
-        <path d="M14 3h7v7" />
-        <path d="M10 14 21 3" />
-        <path d="M21 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5" />
-      </svg>
-      {label}
+      <span>{label}</span>
+      <span aria-hidden="true">↗</span>
     </a>
   );
 }
 
-export default function ProjectCard({ project }: { project: Project }) {
+export default function ProjectCard({
+  project,
+  index,
+  onEdit,
+}: {
+  project: Project;
+  index: number;
+  onEdit?: (project: Project) => void;
+}) {
   const [expanded, setExpanded] = useState(false);
+  const hasMetadata = Boolean(
+    project.belongsTo ||
+      (project.members && project.members.length > 0) ||
+      project.instructor,
+  );
+  const numberLabel = String(index + 1).padStart(2, "0");
 
   return (
-    <article className="overflow-hidden rounded-[28px] border border-white/15 bg-[#092f46] shadow-[0_22px_70px_rgba(0,0,0,0.22)] transition-transform duration-300 hover:-translate-y-1">
-      <div
-        className="relative flex h-52 items-end overflow-hidden p-6"
-        style={{ background: project.accent }}
-      >
-        <div className="absolute -right-10 -top-16 h-52 w-52 rounded-full border border-white/20"></div>
-        <div className="absolute -right-2 -top-8 h-32 w-32 rounded-full border border-white/25"></div>
-        <div className="absolute right-8 top-8 font-mono text-6xl font-black text-white/10">
-          {project.title.slice(0, 2).toUpperCase()}
-        </div>
-        <span className="relative rounded-full border border-white/20 bg-black/20 px-3 py-1 text-[0.68rem] font-bold uppercase tracking-[1.5px] text-white backdrop-blur-md">
-          {project.category}
-        </span>
-      </div>
-
-      <div className="p-6 md:p-7">
-        <div className="flex items-start justify-between gap-5">
-          <div>
-            <h2 className="font-display text-2xl font-black tracking-[-0.8px] text-white">
-              {project.title}
-            </h2>
-            <div className="mt-2 flex flex-wrap items-center gap-2">
-              <span className="rounded-full bg-emerald-400/10 px-2.5 py-1 text-[0.68rem] font-bold uppercase tracking-[1px] text-emerald-300">
-                {project.status}
-              </span>
-              {project.stack.map((stack) => (
-                <span
-                  className="rounded-full bg-white/5 px-2.5 py-1 text-[0.68rem] font-semibold text-slate-300"
-                  key={stack}
-                >
-                  {stack}
-                </span>
-              ))}
-            </div>
+    <article className="group flex flex-col justify-between rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6 transition-colors duration-200 hover:border-[var(--text)]/35 md:p-8">
+      <div>
+        {/* Editorial index, category, and status */}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <span className="font-mono text-xs text-[var(--muted)]">
+              {numberLabel}
+            </span>
+            <span className="h-3 w-px bg-[var(--border)]" aria-hidden="true" />
+            <span className="text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-purple dark:text-purple-light">
+              {project.category}
+            </span>
           </div>
-          <button
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/15 text-slate-300 transition-colors hover:border-white/40 hover:text-white"
-            type="button"
-            aria-label={expanded ? "Hide project details" : "Show project details"}
-            aria-expanded={expanded}
-            onClick={() => setExpanded((current) => !current)}
-          >
-            <svg
-              className={`transition-transform duration-300 ${expanded ? "rotate-180" : ""}`}
-              width="17"
-              height="17"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              aria-hidden="true"
-            >
-              <path d="m6 9 6 6 6-6" />
-            </svg>
-          </button>
+
+          <div className="flex items-center gap-2 font-mono text-[0.7rem] text-[var(--muted)]">
+            <span>{project.status}</span>
+            {project.stack.length > 0 && (
+              <>
+                <span aria-hidden="true">·</span>
+                <span>{project.stack.join(" / ")}</span>
+              </>
+            )}
+          </div>
         </div>
 
-        <p className={`mt-5 text-sm leading-7 text-slate-300 ${expanded ? "" : "line-clamp-3"}`}>
+        {/* Title and optional case study subtitle */}
+        <div className="mt-5 flex items-start justify-between gap-4">
+          <div>
+            <h2 className="font-display text-2xl font-black leading-tight tracking-[-0.03em] text-[var(--text)] md:text-[1.75rem]">
+              <Link
+                href={`/projects/${project.id}`}
+                className="transition-colors hover:text-purple dark:hover:text-purple-light"
+              >
+                {project.title}
+              </Link>
+            </h2>
+            {project.caseStudy?.projectName && (
+              <p className="mt-1 font-mono text-xs text-[var(--muted)]">
+                {project.caseStudy.subtitle}
+              </p>
+            )}
+          </div>
+
+          {hasMetadata && (
+            <button
+              className="mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[var(--border)] text-[var(--muted)] transition-colors hover:border-[var(--text)] hover:text-[var(--text)]"
+              type="button"
+              aria-label={expanded ? "Hide project metadata" : "Show project metadata"}
+              aria-expanded={expanded}
+              onClick={() => setExpanded((current) => !current)}
+            >
+              <svg
+                className={`transition-transform duration-200 ${expanded ? "rotate-180" : ""}`}
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                aria-hidden="true"
+              >
+                <path d="m6 9 6 6 6-6" />
+              </svg>
+            </button>
+          )}
+        </div>
+
+        {/* Description */}
+        <p className="mt-4 text-sm leading-7 text-[var(--muted)]">
           {project.description}
         </p>
 
-        <div className="mt-5 flex flex-wrap gap-2">
-          {project.technologies.map((technology) => (
-            <span
-              className="rounded-lg border border-white/10 bg-black/10 px-2.5 py-1.5 font-mono text-[0.68rem] text-cyan-100"
-              key={technology}
-            >
-              {technology}
-            </span>
-          ))}
-        </div>
-
-        {expanded && (
-          <div className="mt-6 space-y-4 border-t border-white/10 pt-5 text-sm text-slate-300">
+        {/* Optional expanded metadata */}
+        {expanded && hasMetadata && (
+          <div className="mt-5 space-y-2 border-t border-[var(--border)] pt-4 text-xs leading-6 text-[var(--muted)]">
             {project.belongsTo && (
               <p>
-                <span className="font-semibold text-white">{project.belongsTo.type}:</span>{" "}
+                <span className="font-semibold text-[var(--text)]">
+                  {project.belongsTo.type}:
+                </span>{" "}
                 {project.belongsTo.name}
               </p>
             )}
             {project.members && project.members.length > 0 && (
-              <div>
-                <span className="font-semibold text-white">Team:</span>{" "}
+              <p>
+                <span className="font-semibold text-[var(--text)]">Team:</span>{" "}
                 {project.members.map((member) => member.name).join(", ")}
-              </div>
+              </p>
             )}
             {project.instructor && (
               <p>
-                <span className="font-semibold text-white">Instructor:</span>{" "}
+                <span className="font-semibold text-[var(--text)]">
+                  Instructor:
+                </span>{" "}
                 {project.instructor.name}
               </p>
             )}
           </div>
         )}
+      </div>
 
-        <div className="mt-6 flex flex-wrap gap-2 border-t border-white/10 pt-5">
-          <ExternalLink href={project.githubFrontend} label="Frontend" />
-          <ExternalLink href={project.githubBackend} label="Backend" />
-          <ExternalLink href={project.liveDemo} label="Live demo" />
-          <ExternalLink href={project.backendServer} label="API" />
+      {/* Typographic stack & action row */}
+      <div className="mt-7">
+        <div className="border-t border-[var(--border)] pt-4 font-mono text-xs leading-6 text-[var(--text)]/80">
+          {project.technologies.join(" · ")}
+        </div>
+
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-4 border-t border-[var(--border)] pt-4">
+          <Link
+            href={`/projects/${project.id}`}
+            className="inline-flex items-center gap-2 text-sm font-semibold text-[var(--text)] transition-colors hover:text-purple dark:hover:text-purple-light"
+          >
+            <span>{project.caseStudy ? "Read case study" : "Project overview"}</span>
+            <span
+              className="transition-transform duration-200 group-hover:translate-x-0.5"
+              aria-hidden="true"
+            >
+              →
+            </span>
+          </Link>
+
+          <div className="flex flex-wrap items-center gap-4">
+            {onEdit && (
+              <button
+                type="button"
+                onClick={() => onEdit(project)}
+                className="text-xs font-semibold text-[var(--muted)] transition-colors hover:text-[var(--text)]"
+              >
+                Edit
+              </button>
+            )}
+            <ExternalLink href={project.githubFrontend} label="Frontend" />
+            <ExternalLink href={project.githubBackend} label="Backend" />
+            <ExternalLink href={project.liveDemo} label="Live demo" />
+            <ExternalLink href={project.backendServer} label="API" />
+            {project.isPrivateRepo && !project.githubBackend && (
+              <span className="font-mono text-[0.7rem] text-[var(--muted)]">
+                Private repository
+              </span>
+            )}
+          </div>
         </div>
       </div>
     </article>

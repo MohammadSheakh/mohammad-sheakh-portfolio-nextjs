@@ -58,11 +58,12 @@ body {
   background: var(--bg);
   color: var(--text);
   overflow-x: hidden;
-  cursor: none;
+  /* cursor: none; */
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* Custom dot-and-ring cursor disabled to use the standard browser cursor.
 #cursor {
   position: fixed;
   width: 12px;
@@ -109,6 +110,7 @@ body:has(button:hover) #cursor-ring {
   height: 56px;
   border-color: var(--purple);
 }
+*/
 
 body::before {
   content: "";

@@ -88,10 +88,10 @@ export default function Nav() {
             Skills
           </Link>
           <Link
-            href="/#contact"
+            href="/photos"
             className="text-[0.78rem] tracking-[1.5px] uppercase font-semibold text-neutral-600 dark:text-neutral-300 hover:text-black dark:hover:text-white transition-colors"
           >
-            Contact
+            Photos
           </Link>
           <ThemeToggle />
         </div>

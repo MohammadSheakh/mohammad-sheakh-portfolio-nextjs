@@ -1,0 +1,59 @@
+name: mohammad-portfolio
+
+services:
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_FEEDBACK_API_URL: ${NEXT_PUBLIC_FEEDBACK_API_URL:-}
+        NEXT_PUBLIC_PROJECTS_API_URL: ${NEXT_PUBLIC_PROJECTS_API_URL:-}
+        NEXT_PUBLIC_AUTH_ME_URL: ${NEXT_PUBLIC_AUTH_ME_URL:-}
+        NEXT_PUBLIC_ADMIN_PREVIEW: ${NEXT_PUBLIC_ADMIN_PREVIEW:-false}
+        NEXT_PUBLIC_ARTICLES_API_URL: ${NEXT_PUBLIC_ARTICLES_API_URL:-}
+        NEXT_PUBLIC_TIMELINE_API_URL: ${NEXT_PUBLIC_TIMELINE_API_URL:-}
+    container_name: mohammad-portfolio-frontend
+    restart: unless-stopped
+    env_file:
+      - path: .env
+        required: false
+    ports:
+      - "${FRONTEND_BIND_IP:-127.0.0.1}:${FRONTEND_PORT:-3008}:3008"
+    environment:
+      NODE_ENV: production
+      PORT: 3008
+      HOSTNAME: "0.0.0.0"
+      TZ: ${TZ:-Asia/Dhaka}
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3008/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    networks:
+      - mohammad-portfolio-network
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: mohammad-portfolio-cloudflared
+    restart: unless-stopped
+    command: tunnel --no-autoupdate --protocol http2 run --token ${CLOUDFLARE_TUNNEL_TOKEN:-}
+    env_file:
+      - path: .env
+        required: false
+    depends_on:
+      frontend:
+        condition: service_healthy
+    networks:
+      - mohammad-portfolio-network
+
+networks:
+  mohammad-portfolio-network:
+    driver: bridge
+
